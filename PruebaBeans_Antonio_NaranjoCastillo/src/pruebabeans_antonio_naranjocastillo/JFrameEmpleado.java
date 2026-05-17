@@ -6,26 +6,36 @@ package pruebabeans_antonio_naranjocastillo;
 
 import Empleado.EmpleadoBean;
 import java.awt.HeadlessException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
+ * Representa la ventana principal para la gestión de los empleados en el
+ * sistema. Esta clase proporciona la interfaz gráfica necesaria para que el
+ * usuario pueda realizar operaciones de lectura, inserción y borrado sobre los
+ * datos de los empleados almacenados en la base de datos.
  *
- * @author anaranjo
+ * @author Antonio Naranjo Castillo
+ * @version 1.0
+ * @since 17/05/2026
  */
 public class JFrameEmpleado extends javax.swing.JFrame {
 
     // Instancia del componente JavaBean integrado desde el JAR
     private final EmpleadoBean bean;
-    private final javax.swing.table.DefaultTableModel modeloTabla;
+    private final DefaultTableModel tablaResultados;
 
     /**
-     * Creates new form JFrameEmpleado
+     * Inicializa un nuevo formulario para la gestión de empleados. Construye la
+     * ventana, carga los componentes gráficos iniciales y establece la conexión
+     * o configuración necesaria para mostrar los datos.
      */
     public JFrameEmpleado() {
         initComponents();
 
         // Inicializamos el componente e igualamos el modelo de la tabla
         bean = new EmpleadoBean();
-        modeloTabla = (javax.swing.table.DefaultTableModel) tablaEmpleados.getModel();
+        tablaResultados = (DefaultTableModel) tablaEmpleados.getModel();
 
         // Listener asíncrono: reacciona ante cualquier cambio en la Base de Datos
         bean.addBDModificadaListener(new EmpleadoBean.BDModificadaListener() {
@@ -35,16 +45,16 @@ public class JFrameEmpleado extends javax.swing.JFrame {
                 actualizarComboIds();
 
                 // Pregunta al usuario de forma interactiva si desea refrescar la tabla visual
-                int respuesta = javax.swing.JOptionPane.showConfirmDialog(
+                int respuesta = JOptionPane.showConfirmDialog(
                         JFrameEmpleado.this,
                         "La base de datos ha cambiado. ¿Desea actualizar el listado visual de la tabla?",
                         "Actualización de Datos",
-                        javax.swing.JOptionPane.YES_NO_OPTION,
-                        javax.swing.JOptionPane.QUESTION_MESSAGE
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.QUESTION_MESSAGE
                 );
 
-                if (respuesta == javax.swing.JOptionPane.YES_OPTION) {
-                    actualizarTablaRecorriendoVector();
+                if (respuesta == JOptionPane.YES_OPTION) {
+                    actualizarTabla();
                 }
             }
         });
@@ -87,11 +97,12 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         spinFecha = new javax.swing.JSpinner();
         jLabel9 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
+        panelBotonLimpiar = new javax.swing.JPanel();
         btnLimpiar = new javax.swing.JButton();
+        panelBotonAnadir = new javax.swing.JPanel();
         btnAnadir = new javax.swing.JButton();
         panelCentral = new javax.swing.JPanel();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel12 = new javax.swing.JLabel();
+        panelBotonListado = new javax.swing.JPanel();
         btnMostrarListado = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tablaEmpleados = new javax.swing.JTable();
@@ -103,84 +114,157 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         panelSalida = new javax.swing.JPanel();
         btnSalir = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle("Sistema de Gestión de Empleados - Persistencia de Componentes JavaBean; Antonio Naranjo Castillo (DAM)");
+        setBackground(new java.awt.Color(30, 41, 59));
         setMinimumSize(new java.awt.Dimension(900, 600));
         setPreferredSize(new java.awt.Dimension(1024, 720));
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent evt) {
+                formWindowClosing(evt);
+            }
+        });
 
-        panelSuperior.setBorder(javax.swing.BorderFactory.createTitledBorder("Añadir Nuevo Empleado"));
+        panelSuperior.setBackground(new java.awt.Color(39, 53, 73));
+        panelSuperior.setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(100, 116, 139), 2, true), "Añadir Nuevo Empleado", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
+        panelSuperior.setForeground(new java.awt.Color(39, 53, 73));
         panelSuperior.setLayout(new java.awt.GridLayout(5, 4, 5, 5));
 
+        jLabel1.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(226, 232, 240));
         jLabel1.setText("Nombre");
         panelSuperior.add(jLabel1);
+
+        txtNombre.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtNombre.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtNombre);
 
+        jLabel2.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(226, 232, 240));
         jLabel2.setText("Apellidos");
         panelSuperior.add(jLabel2);
+
+        txtApellido.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtApellido.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtApellido);
 
+        jLabel3.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(226, 232, 240));
         jLabel3.setText("DNI");
         panelSuperior.add(jLabel3);
+
+        txtDni.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtDni.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtDni);
 
+        jLabel4.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel4.setForeground(new java.awt.Color(226, 232, 240));
         jLabel4.setText("eMail");
         panelSuperior.add(jLabel4);
+
+        txtEmail.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtEmail.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtEmail);
 
+        jLabel5.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel5.setForeground(new java.awt.Color(226, 232, 240));
         jLabel5.setText("Teléfono");
         panelSuperior.add(jLabel5);
+
+        txtTelefono.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtTelefono.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtTelefono);
 
+        jLabel6.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel6.setForeground(new java.awt.Color(226, 232, 240));
         jLabel6.setText("Puesto");
         panelSuperior.add(jLabel6);
+
+        txtPuesto.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtPuesto.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtPuesto);
 
+        jLabel7.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel7.setForeground(new java.awt.Color(226, 232, 240));
         jLabel7.setText("Salario");
         panelSuperior.add(jLabel7);
+
+        txtSalario.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        txtSalario.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         panelSuperior.add(txtSalario);
 
+        jLabel8.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel8.setForeground(new java.awt.Color(226, 232, 240));
         jLabel8.setText("Fecha");
         panelSuperior.add(jLabel8);
 
+        spinFecha.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
         spinFecha.setModel(new javax.swing.SpinnerDateModel());
+        spinFecha.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
         spinFecha.setEditor(new javax.swing.JSpinner.DateEditor(spinFecha, "yyyy-MM-dd"));
         panelSuperior.add(spinFecha);
+
+        jLabel9.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel9.setForeground(new java.awt.Color(226, 232, 240));
         panelSuperior.add(jLabel9);
+
+        jLabel10.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel10.setForeground(new java.awt.Color(226, 232, 240));
         panelSuperior.add(jLabel10);
 
+        panelBotonLimpiar.setBackground(new java.awt.Color(39, 53, 73));
+
+        btnLimpiar.setBackground(new java.awt.Color(75, 85, 99));
+        btnLimpiar.setFont(new java.awt.Font("DejaVu Sans Mono", 0, 12)); // NOI18N
+        btnLimpiar.setForeground(new java.awt.Color(226, 232, 240));
         btnLimpiar.setText("Limpiar Campos");
         btnLimpiar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLimpiarActionPerformed(evt);
             }
         });
-        panelSuperior.add(btnLimpiar);
+        panelBotonLimpiar.add(btnLimpiar);
 
+        panelSuperior.add(panelBotonLimpiar);
+
+        panelBotonAnadir.setBackground(new java.awt.Color(39, 53, 73));
+
+        btnAnadir.setBackground(new java.awt.Color(2, 132, 199));
+        btnAnadir.setFont(new java.awt.Font("DejaVu Sans Mono", 0, 12)); // NOI18N
+        btnAnadir.setForeground(new java.awt.Color(255, 255, 255));
         btnAnadir.setText("Añadir Empleado");
         btnAnadir.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAnadirActionPerformed(evt);
             }
         });
-        panelSuperior.add(btnAnadir);
+        panelBotonAnadir.add(btnAnadir);
+
+        panelSuperior.add(panelBotonAnadir);
 
         getContentPane().add(panelSuperior, java.awt.BorderLayout.PAGE_START);
 
+        panelCentral.setBackground(new java.awt.Color(39, 53, 73));
+        panelCentral.setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(100, 116, 139), 2, true), "Mostrar listado de empleados", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
+        panelCentral.setForeground(new java.awt.Color(39, 53, 73));
         panelCentral.setLayout(new java.awt.BorderLayout());
 
-        jLabel12.setText("Listado de empleados");
-        jPanel1.add(jLabel12);
+        panelBotonListado.setBackground(new java.awt.Color(39, 53, 73));
 
+        btnMostrarListado.setBackground(new java.awt.Color(2, 132, 199));
+        btnMostrarListado.setFont(new java.awt.Font("DejaVu Sans Mono", 0, 12)); // NOI18N
+        btnMostrarListado.setForeground(new java.awt.Color(255, 255, 255));
         btnMostrarListado.setText("Mostrar Listado");
         btnMostrarListado.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnMostrarListadoActionPerformed(evt);
             }
         });
-        jPanel1.add(btnMostrarListado);
+        panelBotonListado.add(btnMostrarListado);
 
-        panelCentral.add(jPanel1, java.awt.BorderLayout.PAGE_START);
+        panelCentral.add(panelBotonListado, java.awt.BorderLayout.NORTH);
 
+        tablaEmpleados.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
         tablaEmpleados.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null, null, null},
@@ -207,21 +291,34 @@ public class JFrameEmpleado extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
+        tablaEmpleados.setGridColor(new java.awt.Color(71, 85, 105));
+        tablaEmpleados.setSelectionBackground(new java.awt.Color(2, 132, 199));
+        tablaEmpleados.setSelectionForeground(new java.awt.Color(255, 255, 255));
         jScrollPane1.setViewportView(tablaEmpleados);
 
         panelCentral.add(jScrollPane1, java.awt.BorderLayout.CENTER);
 
         getContentPane().add(panelCentral, java.awt.BorderLayout.CENTER);
 
+        panelInferior.setBackground(new java.awt.Color(39, 53, 73));
+        panelInferior.setForeground(new java.awt.Color(39, 53, 73));
         panelInferior.setLayout(new java.awt.BorderLayout());
 
-        panelBorrado.setBorder(javax.swing.BorderFactory.createTitledBorder("Borrar Empleado"));
+        panelBorrado.setBackground(new java.awt.Color(39, 53, 73));
+        panelBorrado.setBorder(javax.swing.BorderFactory.createTitledBorder(new javax.swing.border.LineBorder(new java.awt.Color(100, 116, 139), 2, true), "Borrar Empleado", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Segoe UI", 1, 14), new java.awt.Color(255, 255, 255))); // NOI18N
+        panelBorrado.setForeground(new java.awt.Color(39, 53, 73));
 
+        jLabel13.setFont(new java.awt.Font("Monospaced", 0, 12)); // NOI18N
+        jLabel13.setForeground(new java.awt.Color(226, 232, 240));
         jLabel13.setText("ID del Empleado a eliminar:");
         panelBorrado.add(jLabel13);
 
+        cmbIds.setFont(new java.awt.Font("Monospac821 BT", 0, 12)); // NOI18N
         panelBorrado.add(cmbIds);
 
+        btnBorrar.setBackground(new java.awt.Color(185, 28, 28));
+        btnBorrar.setFont(new java.awt.Font("DejaVu Sans Mono", 0, 12)); // NOI18N
+        btnBorrar.setForeground(new java.awt.Color(255, 255, 255));
         btnBorrar.setText("Borrar Empleado");
         btnBorrar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -232,8 +329,13 @@ public class JFrameEmpleado extends javax.swing.JFrame {
 
         panelInferior.add(panelBorrado, java.awt.BorderLayout.NORTH);
 
+        panelSalida.setBackground(new java.awt.Color(39, 53, 73));
+        panelSalida.setForeground(new java.awt.Color(39, 53, 73));
         panelSalida.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT));
 
+        btnSalir.setBackground(new java.awt.Color(75, 85, 99));
+        btnSalir.setFont(new java.awt.Font("DejaVu Sans Mono", 0, 12)); // NOI18N
+        btnSalir.setForeground(new java.awt.Color(255, 255, 255));
         btnSalir.setText("Salir");
         btnSalir.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -249,16 +351,23 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /**
+     * Gestiona el evento tras pulsar el botón para mostrar el listado de
+     * empleados. Solicita al componente de persistencia la recuperación de
+     * todos los registros actuales de la base de datos y desencadena la
+     * actualización de la tabla visual para que el usuario pueda examinarlos.
+     *
+     * @param evt El evento originado por la acción del usuario sobre el botón
+     * de listado.
+     */
     private void btnMostrarListadoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMostrarListadoActionPerformed
         // TODO add your handling code here:
-        actualizarTablaRecorriendoVector();
+        actualizarTabla();
     }//GEN-LAST:event_btnMostrarListadoActionPerformed
 
     /**
      * Valida los campos del formulario y solicita al Bean la inserción del
-     * nuevo registro. Actúa como primera barrera antes del Bean: ningún dato
-     * incorrecto o vacío llega a intentar la persistencia física, evitando el
-     * avance del contador AUTO_INCREMENT de MySQL.
+     * nuevo registro.
      *
      * @param evt Evento de pulsación sobre el botón "Añadir Empleado".
      */
@@ -276,28 +385,28 @@ public class JFrameEmpleado extends javax.swing.JFrame {
 
         // 2. Comprobación de campos obligatorios vacíos (nombre, apellido y DNI)
         if (nombre.isEmpty() || apellido.isEmpty() || dni.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(this,
+            JOptionPane.showMessageDialog(this,
                     "Los campos Nombre, Apellido y DNI son obligatorios y no pueden estar vacíos.",
-                    "Datos Incompletos", javax.swing.JOptionPane.WARNING_MESSAGE);
+                    "Datos Incompletos", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // 3. Conversión del salario: campo opcional en la BD
+        // 3. Conversión del salario
         // Si está vacío se envía 0.0 (número decimal válido)
-         double sueldo = 0.0;
+        double sueldo = 0.0;
         if (!salarioTxt.isEmpty()) {
             try {
                 sueldo = Double.parseDouble(salarioTxt);
             } catch (NumberFormatException e) {
-                javax.swing.JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(this,
                         "El campo Salario contiene caracteres no válidos.\n"
                         + "Introduzca un valor numérico decimal (use el punto como separador de céntimos).",
-                        "Fallo de Formato: Salario", javax.swing.JOptionPane.ERROR_MESSAGE);
+                        "Fallo de Formato: Salario", JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
 
-        // 4. PERSISTENCIA: Todos los filtros superados — se configuran las propiedades del Bean
+        // 4. PERSISTENCIA: Todos los filtros superados, se establecen las propiedades del Bean
         try {
             int tamanoPrevio = bean.getCantidadEmpleados();
 
@@ -316,29 +425,40 @@ public class JFrameEmpleado extends javax.swing.JFrame {
             // 5. Consulta del resultado al Bean
             if (bean.getCantidadEmpleados() > tamanoPrevio) {
                 // Se actualiza el vector, la inserción fue exitosa
-                javax.swing.JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(this,
                         "Empleado registrado correctamente en el sistema.",
-                        "Operación Exitosa", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                        "Operación Exitosa", JOptionPane.INFORMATION_MESSAGE);
                 limpiarCamposFormulario();
             } else {
                 // El Bean rechazó la operación y se muestra el motivo exacto al usuario
-                javax.swing.JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(this,
                         "Inserción rechazada por el componente:\n" + bean.getUltimoError(),
-                        "Validación del Componente", javax.swing.JOptionPane.WARNING_MESSAGE);
+                        "Validación del Componente", JOptionPane.WARNING_MESSAGE);
             }
         } catch (HeadlessException | ClassNotFoundException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this,
+            JOptionPane.showMessageDialog(this,
                     "Fallo en la pasarela de datos: " + ex.getMessage(),
-                    "Error de Persistencia", javax.swing.JOptionPane.ERROR_MESSAGE);
+                    "Error de Persistencia", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnAnadirActionPerformed
 
+    /**
+     * Gestiona el evento tras pulsar el botón borrar empleado según id
+     * seleccionado. Recupera el identificador del registro activo en la
+     * interfaz, valida la selección y envía la orden de eliminación.
+     *
+     * @param evt El evento originado por la acción del usuario sobre el botón
+     * de borrado.
+     */
     private void btnBorrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarActionPerformed
         // TODO add your handling code here:
         // Validamos si el ComboBox contiene algún ID seleccionable
         Object idSeleccionado = cmbIds.getSelectedItem();
         if (idSeleccionado == null) {
-            javax.swing.JOptionPane.showMessageDialog(this, "No hay ningún empleado seleccionado o disponible para borrar.", "Atención", javax.swing.JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, 
+                    "No hay ningún empleado seleccionado o disponible para borrar.", 
+                    "Atención", 
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -346,39 +466,48 @@ public class JFrameEmpleado extends javax.swing.JFrame {
             int idEliminar = (int) idSeleccionado;
             int tamanoPrevio = bean.getCantidadEmpleados();
 
-            // Pasamos el ID exacto al componente y solicitamos la baja
+            // Se establece el ID exacto a eliminar al componente y se solicita su eliminación de la base de datos
             bean.setId(idEliminar);
             bean.deleteEmpleado();
 
             if (bean.getCantidadEmpleados() < tamanoPrevio) {
-                javax.swing.JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(this,
                         "El empleado con ID " + idEliminar + " ha sido eliminado correctamente.",
-                        "Operación Exitosa", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                        "Operación Exitosa", JOptionPane.INFORMATION_MESSAGE);
             } else {
-                javax.swing.JOptionPane.showMessageDialog(this,
+                JOptionPane.showMessageDialog(this,
                         "No se pudo completar la eliminación del registro.",
-                        "Error", javax.swing.JOptionPane.WARNING_MESSAGE);
+                        "Error", JOptionPane.WARNING_MESSAGE);
             }
         } catch (HeadlessException | ClassNotFoundException ex) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Fallo al borrar: " + ex.getMessage(), "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Fallo al borrar: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnBorrarActionPerformed
 
     /**
      * Cierra la ventana principal y finaliza el proceso de la aplicación.
-     * Equivale funcionalmente a pulsar la X superior derecha del sistema
-     * operativo. No requiere cerrar conexión con la base de datos porque el
-     * patrón desconectado garantiza que todas las conexiones se cierran tras
-     * cada operación.
      *
      * @param evt Evento de pulsación sobre el botón "Salir".
      */
     private void btnSalirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalirActionPerformed
         // TODO add your handling code here:
 
-        // dispose() libera los recursos Swing de la ventana y System.exit(0) termina la JVM
-        this.dispose();
-        System.exit(0);
+        // Muestra un cuadro de diálogo con opciones Sí/No
+        int seleccion = JOptionPane.showConfirmDialog(
+                this,
+                "¿Está seguro de que desea salir de la aplicación?",
+                "Confirmar Salida",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        // Si el usuario pulsa en "Sí", se procede al cierre
+        if (seleccion == JOptionPane.YES_OPTION) {
+            // dispose() libera los recursos Swing de la ventana y System.exit(0) termina la JVM
+            this.dispose();
+            System.out.println("[Interfaz] Aplicación cerrada por el usuario.");
+            System.exit(0);
+        }
     }//GEN-LAST:event_btnSalirActionPerformed
 
     /**
@@ -394,8 +523,18 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         limpiarCamposFormulario();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
+    private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
+        // TODO add your handling code here:
+        // Llamamos directamente al método del botón Salir para reutilizar su JOptionPane
+        btnSalirActionPerformed(null);
+    }//GEN-LAST:event_formWindowClosing
+
     /**
-     * @param args the command line arguments
+     * Arranca y despliega la interfaz gráfica de usuario para la gestión de
+     * empleados.
+     *
+     * @param args Lista String de argumentos de la línea de comandos pasados al
+     * iniciar la aplicación.
      */
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -430,11 +569,12 @@ public class JFrameEmpleado extends javax.swing.JFrame {
     }
 
     /**
-     * Vuelca el contenido actual del vector interno en el JTable visual.
-     * Elimina las filas previas y las regenera desde el estado actual del Bean.
+     * Vuelca el contenido actual del vector interno en el JTable de la
+     * interfaz. Elimina las filas previas y las regenera desde el estado actual
+     * del Bean.
      */
-    private void actualizarTablaRecorriendoVector() {
-        modeloTabla.setRowCount(0); // Limpia las filas visuales sin alterar el modelo
+    private void actualizarTabla() {
+        tablaResultados.setRowCount(0); // Limpia las filas visuales sin alterar el modelo
         int total = bean.getCantidadEmpleados();
         for (int i = 0; i < total; i++) {
             bean.seleccionarFila(i); // Apunta el Bean al registro de índice i
@@ -443,7 +583,7 @@ public class JFrameEmpleado extends javax.swing.JFrame {
                 bean.getEmail(), bean.getTelefono(), bean.getPuesto(),
                 bean.getSalario(), bean.getFechaContratacion()
             };
-            modeloTabla.addRow(fila); // Inserta la fila en el modelo visual
+            tablaResultados.addRow(fila); // Inserta la fila en el modelo visual
         }
 
     }
@@ -486,7 +626,6 @@ public class JFrameEmpleado extends javax.swing.JFrame {
     private javax.swing.JComboBox<Integer> cmbIds;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -496,9 +635,11 @@ public class JFrameEmpleado extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPanel panelBorrado;
+    private javax.swing.JPanel panelBotonAnadir;
+    private javax.swing.JPanel panelBotonLimpiar;
+    private javax.swing.JPanel panelBotonListado;
     private javax.swing.JPanel panelCentral;
     private javax.swing.JPanel panelInferior;
     private javax.swing.JPanel panelSalida;

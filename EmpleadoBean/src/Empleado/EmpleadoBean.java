@@ -12,10 +12,10 @@ import java.util.Vector;
 
 /**
  * Proporciona el acceso desconectado a la tabla de empleados. Almacena los
- * registros en memoria y restringe el acceso si los datos no cumplen con las
- * reglas lógicas o estructurales del sistema.
+ * registros en memoria y restringe el acceso si los datos no cumplen con los
+ * patrones preestablecidos.
  *
- * * @author Antonio Naranjo Castillo
+ * @author Antonio Naranjo Castillo
  * @version 1.0
  * @since 16/05/2026
  */
@@ -40,17 +40,17 @@ public class EmpleadoBean implements Serializable {
     private BDModificadaListener receptor;
 
     /**
-     * Almacena el mensaje descriptivo del último rechazo producido por el
+     * Almacena el mensaje que describe el último rechazo producido por el
      * componente. Queda vacío si la última operación finalizó con éxito. El
-     * cliente lo consulta tras llamar a addEmpleado() para saber el motivo
-     * exacto del fallo sin necesidad de duplicar la lógica de validación.
+     * cliente lo consulta tras llamar al métodd addEmpleado() para saber el
+     * motivo exacto del error de validación.
      */
     private String ultimoError = "";
 
     /**
      * Define la estructura interna para los registros del vector.
      */
-    private class EmpleadoEstructura {
+    private class Empleado {
 
         int id;
         String nombre;
@@ -63,7 +63,7 @@ public class EmpleadoBean implements Serializable {
         Date fechaContratacion;
         int activo; // tinyint(1) en MySQL: 1 = activo, 0 = inactivo
 
-        EmpleadoEstructura(int id, String nom, String ape, String dni, String em, String tel, String p, double sal, Date f) {
+        Empleado(int id, String nom, String ape, String dni, String em, String tel, String p, double sal, Date f) {
             this.id = id;
             this.nombre = nom;
             this.apellido = ape;
@@ -73,7 +73,7 @@ public class EmpleadoBean implements Serializable {
             this.puesto = p;
             this.salario = sal;
             this.fechaContratacion = f;
-            this.activo = 1; // Todo empleado dado de alta queda activo por defecto
+            this.activo = 1; // Los empleados dados de alta quedan activos por defecto
         }
     }
 
@@ -98,7 +98,7 @@ public class EmpleadoBean implements Serializable {
             ResultSet rs = s.executeQuery("SELECT * FROM empleados");
 
             while (rs.next()) {
-                 EmpleadoEstructura emp = new EmpleadoEstructura(
+                Empleado emp = new Empleado(
                         rs.getInt("id"),
                         rs.getString("nombre"),
                         rs.getString("apellido"),
@@ -109,7 +109,7 @@ public class EmpleadoBean implements Serializable {
                         rs.getDouble("salario"),
                         rs.getDate("fecha_contratacion")
                 );
-                // Se sobreescribe el valor por defecto con el estado real almacenado en la BD
+                // Se sobreescribe el valor por defecto con el estado real almacenado en la base de datos
                 emp.activo = rs.getInt("activo");
                 listaEmpleados.add(emp);
             }
@@ -127,7 +127,7 @@ public class EmpleadoBean implements Serializable {
     /**
      * Informa sobre el tamaño actual del vector interno de datos.
      *
-     * * @return Número de registros cargados en memoria.
+     * @return Número de registros cargados en memoria.
      */
     public int getCantidadEmpleados() {
         return listaEmpleados.size();
@@ -135,12 +135,12 @@ public class EmpleadoBean implements Serializable {
 
     /**
      * Asigna a las propiedades del Bean el registro de la posición indicada.
-     * 
+     *
      * @param i Índice del elemento dentro del vector.
      */
     public void seleccionarFila(int i) {
         if (i >= 0 && i < listaEmpleados.size()) {
-            EmpleadoEstructura emp = (EmpleadoEstructura) listaEmpleados.elementAt(i);
+            Empleado emp = (Empleado) listaEmpleados.elementAt(i);
             this.id = emp.id;
             this.nombre = emp.nombre;
             this.apellido = emp.apellido;
@@ -164,10 +164,11 @@ public class EmpleadoBean implements Serializable {
         return ultimoError;
     }
 
-    /* =====================================================================
-       MÉTODOS DE VALIDACIÓN INTERNOS Y PRIVADOS (COMPONENTE AUTÓNOMO)
-       Garantizan que el Bean se valide por sí mismo sin importar el cliente
-       ===================================================================== */
+    /**
+     * MÉTODOS DE VALIDACIÓN que hacen del componente un elemento autónomo
+     * garantizando que el Bean se valide por sí mismo independientemente del
+     * agente extero que lo use.
+     */
     private boolean validarDniInterno(String texto) {
         return texto != null && texto.matches("^[0-9]{8}[A-Z]$");
     }
@@ -186,7 +187,7 @@ public class EmpleadoBean implements Serializable {
 
     private boolean isDniDuplicado() {
         for (int i = 0; i < listaEmpleados.size(); i++) {
-            if (((EmpleadoEstructura) listaEmpleados.elementAt(i)).dni.equalsIgnoreCase(this.dni)) {
+            if (((Empleado) listaEmpleados.elementAt(i)).dni.equalsIgnoreCase(this.dni)) {
                 return true;
             }
         }
@@ -194,9 +195,10 @@ public class EmpleadoBean implements Serializable {
     }
 
     /**
-     * Registra un empleado si supera todos los filtros de integridad y formato.
+     * Registra un empleado si supera todos los filtros de validación del
+     * formato.
      *
-     * * @throws ClassNotFoundException Si falta el controlador de la base de
+     * @throws ClassNotFoundException Si falta el controlador de la base de
      * datos.
      */
     public void addEmpleado() throws ClassNotFoundException {
@@ -205,7 +207,7 @@ public class EmpleadoBean implements Serializable {
 
         boolean datosValidos = true;
 
-        // 1. Control de campos obligatorios vacíos
+        // 1. Validación de campos obligatorios vacíos
         if (nombre == null || nombre.trim().isEmpty()
                 || apellido == null || apellido.trim().isEmpty()
                 || dni == null || dni.trim().isEmpty()) {
@@ -214,48 +216,52 @@ public class EmpleadoBean implements Serializable {
             datosValidos = false;
         }
 
-        // 2. Control de formato del documento de identidad
+        // 2. Validación de formato del documento de identidad
         if (datosValidos && !validarDniInterno(this.dni)) {
             ultimoError = "Estructura de DNI incorrecta: " + this.dni;
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // 3. Control para evitar duplicados en la clave única DNI
+        // 3. Validación para evitar duplicados en la clave primaria DNI (valor único)
         if (datosValidos && isDniDuplicado()) {
             ultimoError = "El DNI '" + this.dni + "' ya pertenece a un empleado existente.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // 4. Control de formato de la línea telefónica
+        // 4. Validación de formato de la línea telefónica
         if (datosValidos && !validarTelefonoInterno(this.telefono)) {
             ultimoError = "Estructura de teléfono incorrecta: " + this.telefono;
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // 5. Control de formato de la dirección de correo electrónico
+        // 5. Validación de formato de la dirección de correo electrónico
         if (datosValidos && !validarEmailInterno(this.email)) {
             ultimoError = "Estructura de correo electrónico incorrecta: " + this.email;
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // 6. Control para importes financieros negativos
+        // 6. Validación para importes salariales negativos
         if (datosValidos && salario < 0) {
             ultimoError = "El salario no puede ser inferior a cero.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // PERSISTENCIA: Solo se ejecuta si la bandera sigue siendo true tras pasar todos los filtros
+        // PERSISTENCIA: Solo se ejecuta si el booleano "datosValidos" sigue siendo true tras pasar todos los filtros
         if (datosValidos) {
             try {
+                // Registra y carga en memoria el (controlador de MySQL
                 Class.forName("com.mysql.cj.jdbc.Driver");
+                // Se crea la comunicación con la base de datos
                 Connection con = DriverManager.getConnection("jdbc:mysql://localhost/empresa", "root", "root");
+                // Se establece solo una consulta a realizar
                 PreparedStatement ps = con.prepareStatement("INSERT INTO empleados (nombre, apellido, dni, email, telefono, puesto, salario, fecha_contratacion) VALUES (?,?,?,?,?,?,?,?)");
 
+                // Se establecen los valores de cada una de las propiedades del objeto Empleado
                 ps.setString(1, nombre);
                 ps.setString(2, apellido);
                 ps.setString(3, dni);
@@ -265,16 +271,22 @@ public class EmpleadoBean implements Serializable {
                 ps.setDouble(7, salario);
                 ps.setDate(8, fechaContratacion);
 
+                // Ejecuta la sentencia MySQL única consulta anterior, autoCommit(true) por defecto
                 ps.executeUpdate();
                 sincronizarMemoria();
 
+                // Se avisa al JFrame que los datos han cambiado
                 if (receptor != null) {
                     receptor.capturarBDModificada(new BDModificadaEvent(this));
                 }
+
+                // Se cierran los recursos
                 ps.close();
                 con.close();
                 System.out.println("[Bean] Empleado añadido con éxito.");
+
             } catch (SQLException e) {
+                // Captura cualquier error que haya ocurrido en relación a la base de datos MySQL
                 ultimoError = "Excepción SQL durante la inserción: " + e.getMessage();
                 System.out.println("Aviso Componente: " + ultimoError);
             }
@@ -313,7 +325,7 @@ public class EmpleadoBean implements Serializable {
         }
     }
 
-    // --- ENTORNO DE EVENTOS PERSONALIZADOS ---
+    // ENTORNO DE EVENTOS PERSONALIZADOS
     public interface BDModificadaListener extends java.util.EventListener {
 
         void capturarBDModificada(BDModificadaEvent ev);
@@ -330,7 +342,7 @@ public class EmpleadoBean implements Serializable {
         this.receptor = r;
     }
 
-    // --- ACCESORES LÓGICOS (GETTERS Y SETTERS) ---
+    // MÉTODOS GETTERS Y SETTERS DE LAS PROPIEDADES DEL COMPONENTE
     public int getId() {
         return id;
     }

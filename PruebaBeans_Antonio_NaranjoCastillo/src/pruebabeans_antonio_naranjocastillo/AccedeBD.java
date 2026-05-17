@@ -10,8 +10,8 @@ import Empleado.EmpleadoBean.BDModificadaListener;
 
 /**
  * Mediador del proyecto de producción. Enlaza la vista gráfica con el
- * componente JavaBean y gestiona la recepción del evento personalizado.
- * No contiene lógica de pruebas ni acceso directo a JDBC.
+ * componente JavaBean y gestiona la recepción del evento personalizado. No
+ * contiene lógica de pruebas ni acceso directo a JDBC.
  *
  * @author Antonio Naranjo Castillo
  * @version 1.0
@@ -39,8 +39,9 @@ public class AccedeBD implements BDModificadaListener {
     }
 
     /**
-     * Intercepta la notificación de alteración del Bean tras cada operación exitosa.
-     * La vista reacciona a este evento actualizando el ComboBox de IDs.
+     * Intercepta la notificación de alteración del Bean tras cada operación
+     * exitosa. La vista reacciona a este evento actualizando el ComboBox de
+     * IDs.
      *
      * @param ev Objeto de evento que transporta la referencia al Bean emisor.
      */
