@@ -185,9 +185,20 @@ public class EmpleadoBean implements Serializable {
         return texto.matches(regex);
     }
 
+    // Campo dni de valor único, se comprueban valores duplicados
     private boolean isDniDuplicado() {
         for (int i = 0; i < listaEmpleados.size(); i++) {
             if (((Empleado) listaEmpleados.elementAt(i)).dni.equalsIgnoreCase(this.dni)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    // Campo email de valor único, se comprueba valores duplicados
+    private boolean isEmailDuplicado() {
+        for (int i = 0; i < listaEmpleados.size(); i++) {
+            if (((Empleado) listaEmpleados.elementAt(i)).email.equalsIgnoreCase(this.email)) {
                 return true;
             }
         }
@@ -223,7 +234,7 @@ public class EmpleadoBean implements Serializable {
             datosValidos = false;
         }
 
-        // 3. Validación para evitar duplicados en la clave primaria DNI (valor único)
+        // 3. Validación para evitar duplicados en del campo dni (valor único)
         if (datosValidos && isDniDuplicado()) {
             ultimoError = "El DNI '" + this.dni + "' ya pertenece a un empleado existente.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
@@ -244,7 +255,14 @@ public class EmpleadoBean implements Serializable {
             datosValidos = false;
         }
 
-        // 6. Validación para importes salariales negativos
+        // 6. Validación para evitar duplicados en del campo email (valor único)
+        if (datosValidos && isEmailDuplicado()) {
+            ultimoError = "El email '" + this.email + "' ya pertenece a un empleado existente.";
+            System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
+            datosValidos = false;
+        }
+        
+        // 7. Validación para importes salariales negativos
         if (datosValidos && salario < 0) {
             ultimoError = "El salario no puede ser inferior a cero.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);

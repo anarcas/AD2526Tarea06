@@ -523,6 +523,11 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         limpiarCamposFormulario();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
+    /**
+     * Cierra la ventana principal y finaliza el proceso de la aplicación.
+     *
+     * @param evt Evento de pulsación sobre el botón "Salir".
+     */
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
         // TODO add your handling code here:
         // Llamamos directamente al método del botón Salir para reutilizar su JOptionPane
