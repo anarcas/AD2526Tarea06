@@ -31,7 +31,7 @@ public class EmpleadoBean implements Serializable {
     protected String email;
     protected String telefono;
     protected String puesto;
-    protected double salario;
+    protected Double salario;
     protected Date fechaContratacion;
     protected int activo; // tinyint(1): 1 = activo, 0 = inactivo
 
@@ -59,11 +59,11 @@ public class EmpleadoBean implements Serializable {
         String email;
         String telefono;
         String puesto;
-        double salario;
+        Double salario;
         Date fechaContratacion;
         int activo; // tinyint(1) en MySQL: 1 = activo, 0 = inactivo
 
-        Empleado(int id, String nom, String ape, String dni, String em, String tel, String p, double sal, Date f) {
+        Empleado(int id, String nom, String ape, String dni, String em, String tel, String p, Double sal, Date f) {
             this.id = id;
             this.nombre = nom;
             this.apellido = ape;
@@ -194,7 +194,7 @@ public class EmpleadoBean implements Serializable {
         }
         return false;
     }
-    
+
     // Campo email de valor único, se comprueba valores duplicados
     private boolean isEmailDuplicado() {
         for (int i = 0; i < listaEmpleados.size(); i++) {
@@ -242,28 +242,34 @@ public class EmpleadoBean implements Serializable {
         }
 
         // 4. Validación de formato de la línea telefónica
-        if (datosValidos && !validarTelefonoInterno(this.telefono)) {
+        if (this.telefono == null || this.telefono.isEmpty()) {
+            System.out.println("No se ha introducido teléfono o es nulo.");
+        } else if (datosValidos && !validarTelefonoInterno(this.telefono)) {
             ultimoError = "Estructura de teléfono incorrecta: " + this.telefono;
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
         // 5. Validación de formato de la dirección de correo electrónico
-        if (datosValidos && !validarEmailInterno(this.email)) {
+        if (this.email == null || this.email.isEmpty()) {
+            System.out.println("No se ha introducido email o es nulo.");
+        } else if (datosValidos && !validarEmailInterno(this.email)) {
             ultimoError = "Estructura de correo electrónico incorrecta: " + this.email;
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
 
-        // 6. Validación para evitar duplicados en del campo email (valor único)
-        if (datosValidos && isEmailDuplicado()) {
+         // 6. Validación para evitar duplicados en del campo email (valor único)
+        if (datosValidos && this.email != null && !this.email.isEmpty() && isEmailDuplicado()) {
             ultimoError = "El email '" + this.email + "' ya pertenece a un empleado existente.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;
         }
-        
-        // 7. Validación para importes salariales negativos
-        if (datosValidos && salario < 0) {
+
+        // 7. Validación para importes salariales
+        if (this.salario == null) {
+            System.out.println("No se ha introducido salario nulo.");
+        } else if (datosValidos && salario < 0) {
             ultimoError = "El salario no puede ser inferior a cero.";
             System.out.println("Aviso Componente [Inserción Denegada]: " + ultimoError);
             datosValidos = false;

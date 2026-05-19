@@ -392,8 +392,8 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         }
 
         // 3. Conversión del salario
-        // Si está vacío se envía 0.0 (número decimal válido)
-        double sueldo = 0.0;
+        // Si está vacío se envía 0.0 (número decimal válido) para evitar problemas en el parseo
+        Double sueldo = 0d;
         if (!salarioTxt.isEmpty()) {
             try {
                 sueldo = Double.parseDouble(salarioTxt);
@@ -413,7 +413,12 @@ public class JFrameEmpleado extends javax.swing.JFrame {
             bean.setNombre(nombre);
             bean.setApellido(apellido);
             bean.setDni(dni);
-            bean.setEmail(email);
+            // Tratamiento especial para el email: Si está vacío se manda null ya que es valor unicoL
+            if (email.isEmpty()) {
+                bean.setEmail(null);
+            } else {
+                bean.setEmail(email);
+            }
             bean.setTelefono(telefono);
             bean.setPuesto(puesto);
             bean.setSalario(sueldo);
@@ -455,9 +460,9 @@ public class JFrameEmpleado extends javax.swing.JFrame {
         // Validamos si el ComboBox contiene algún ID seleccionable
         Object idSeleccionado = cmbIds.getSelectedItem();
         if (idSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, 
-                    "No hay ningún empleado seleccionado o disponible para borrar.", 
-                    "Atención", 
+            JOptionPane.showMessageDialog(this,
+                    "No hay ningún empleado seleccionado o disponible para borrar.",
+                    "Atención",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
