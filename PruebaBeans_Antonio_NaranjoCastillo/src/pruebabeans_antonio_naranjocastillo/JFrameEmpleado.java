@@ -413,7 +413,7 @@ public class JFrameEmpleado extends javax.swing.JFrame {
             bean.setNombre(nombre);
             bean.setApellido(apellido);
             bean.setDni(dni);
-            // Tratamiento especial para el email: Si está vacío se manda null ya que es valor unicoL
+            // Tratamiento especial para el email, si está vacío se manda null ya que es valor unico.
             if (email.isEmpty()) {
                 bean.setEmail(null);
             } else {
